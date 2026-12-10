@@ -1,7 +1,7 @@
 // Copyright 2026 YAMAZAKI Makoto
 // SPDX-License-Identifier: Apache-2.0
 
-// mfm.warhammer-community.com/{ja,en}/{slug} の HTML 文字列を解析して
+// 40k-rules.warhammer-community.com/{ja,en}/{slug}（旧 mfm.warhammer-community.com）の HTML 文字列を解析して
 // ユニットごとのポイントコスト一覧を取り出す。
 //
 // 重要: mfm は Next.js の React Server Components ストリーミングを使っており、
@@ -44,9 +44,29 @@ function resolveStreaming(doc) {
 }
 
 // "80 ポイント"（日本語）/ "80 pts"（英語）/ "1,200 ポイント" 等から数値を取り出す。取れなければ null。
+// "▲ (+10) 175 pts" のように差分が前置される場合があるため、単位の直前の数値だけを採る。
 function extractPoints(text) {
   const m = (text || "").match(/([\d,]+)\s*(?:ポイント|pts?)/i);
   return m ? parseInt(m[1].replace(/,/g, ""), 10) : null;
+}
+
+// コスト一覧（ul.leaders）から、それが属するユニットカードと名前要素を探す。
+// カードは「先頭の子が見出し」の要素で、見出しの形は複数ある:
+//   - 変更なし:   <div class="bg-slate-500 … text-xl …">NAME</div>
+//   - ポイント増減: <div class="… bg-red-500|bg-emerald-600|bg-amber-600 …">
+//                    <span class="keep-all text-xl">NAME</span><span>▲</span></div>
+// 背景色は増減の状態で変わるため色には依存せず、text-xl（名前の文字サイズ）だけを手掛かりにする。
+function findCardName(ul) {
+  let card = ul.parentElement;
+  for (let depth = 0; card && depth < 4; depth++, card = card.parentElement) {
+    const header = card.firstElementChild;
+    if (!header || header.contains(ul)) continue;
+    const nameEl = /\btext-xl\b/.test(header.className || "")
+      ? header
+      : header.querySelector(":scope > .text-xl");
+    if (nameEl) return { card, name: (nameEl.textContent || "").trim() };
+  }
+  return null;
 }
 
 // HTML 文字列を、ユニットの見出し順（重複除去なし）にパースする。
@@ -58,47 +78,47 @@ function parseMfmUnits(htmlText) {
   resolveStreaming(doc);
 
   const units = [];
-  // グループ見出し（h3.font-header, 例「ユニット」やチャプター名）とユニット名の見出しを
+  const unitByCard = new Map();
+  // グループ見出し（h3.font-header, 例「ユニット」やチャプター名）とコスト一覧（ul.leaders）を
   // 文書順に走査し、各ユニットへ直前のグループ名（groupTitle）を割り当てる。
-  const nodes = doc.querySelectorAll("h3.font-header, div.bg-slate-500.text-xl");
+  const nodes = doc.querySelectorAll("h3.font-header, ul.leaders");
   let groupTitle = "";
   for (const node of nodes) {
     if (node.tagName === "H3") {
       groupTitle = (node.textContent || "").trim();
       continue;
     }
-    const nameEl = node;
-    const name = (nameEl.textContent || "").trim();
-    if (!name) continue;
+    const ul = node;
 
-    // 名前 div の親がそのユニットのカード。ポイント表記はこのカード内に限定される。
-    const card = nameEl.parentElement;
-    if (!card) continue;
+    // 価格帯は「ラベル（bg-slate-200）の直後にある ul.leaders」。
+    // 英語版はラベル文字列が違う（"Your Unit Costs" 等）ため、ラベル文言では判定しない。
+    // ウォーギア・オプションの一覧はラベルの直後に無い（div で包まれている）ので除外される。
+    const label = ul.previousElementSibling;
+    if (!label || !/\bbg-slate-200\b/.test(label.className || "")) continue;
 
-    const pricing = [];
-    // 価格帯ラベル（bg-slate-200）の直後にある ul.leaders を価格帯として読む。
-    // 英語版はラベル文字列が違う（"Your Unit Costs" 等）ため、ラベル文言ではなく
-    // 「直後に leaders リストがあるか」で価格帯かどうかを判定する。これによりデタッチメントの
-    // エンハンスメント（leaders 直後構造を持たない）は自然に除外される。
-    const labels = card.querySelectorAll("div.bg-slate-200");
-    for (const label of labels) {
-      const labelText = (label.textContent || "").trim();
-
-      let ul = label.nextElementSibling;
-      while (ul && ul.tagName !== "UL") ul = ul.nextElementSibling;
-      if (!ul || !/\bleaders\b/.test(ul.className || "")) continue;
-
-      const costs = [];
-      for (const li of ul.querySelectorAll(":scope > li")) {
-        const span = li.querySelector("span");
-        const models = span ? (span.textContent || "").trim() : "";
-        const points = extractPoints((li.textContent || "").replace(/\s+/g, " "));
-        if (points !== null) costs.push({ models, points });
-      }
-      if (costs.length) pricing.push({ label: labelText, costs });
+    const costs = [];
+    for (const li of ul.querySelectorAll(":scope > li")) {
+      // ユニットのコスト行は <li><span>1体</span><span>80 ポイント</span></li>。
+      // デタッチメントのエンハンスメントは <li><div>…</div></li> なので、ここで除外される。
+      const spans = li.querySelectorAll(":scope > span");
+      if (spans.length < 2) continue;
+      const models = (spans[0].textContent || "").trim();
+      // 増減があると "▲ (+10) 175 pts" のように差分が前置されるが、末尾の値が現在のコスト。
+      const points = extractPoints(spans[spans.length - 1].textContent || "");
+      if (points !== null) costs.push({ models, points });
     }
+    if (!costs.length) continue;
 
-    if (pricing.length) units.push({ name, groupTitle, pricing });
+    const found = findCardName(ul);
+    if (!found || !found.name) continue;
+
+    let unit = unitByCard.get(found.card);
+    if (!unit) {
+      unit = { name: found.name, groupTitle, pricing: [] };
+      unitByCard.set(found.card, unit);
+      units.push(unit);
+    }
+    unit.pricing.push({ label: (label.textContent || "").trim(), costs });
   }
   return units;
 }

@@ -175,7 +175,7 @@
     }
 
     renderLoading(army, unit);
-    const sourceUrl = `https://mfm.warhammer-community.com/ja/${slug}`;
+    const sourceUrl = `https://40k-rules.warhammer-community.com/ja/${slug}`;
 
     chrome.runtime.sendMessage({ type: "fetchMfm", slug }, (resp) => {
       if (chrome.runtime.lastError) {

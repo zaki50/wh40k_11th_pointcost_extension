@@ -3,7 +3,7 @@
 
 // 日本語アーミー名 → mfm 英語スラッグ の対応表。
 // wikiwiki.jp の URL 内アーミー名（例 ".../アーミー/スペースマリーン/..."）を
-// https://mfm.warhammer-community.com/ja/{slug} の {slug} に変換するために使う。
+// https://40k-rules.warhammer-community.com/ja/{slug} の {slug} に変換するために使う。
 //
 // スラッグは BSData/wh40k-11e-mfm の data/ ディレクトリ（= mfm のファクションページ）に一致。
 // wiki に掲載の無い titan-legions / chaos-titan-legions は対象外。

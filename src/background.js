@@ -2,14 +2,14 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Service Worker（MV3）。
-// content script からの依頼を受けて mfm.warhammer-community.com/ja/{slug} を取得する。
+// content script からの依頼を受けて 40k-rules.warhammer-community.com/ja/{slug} を取得する。
 //
 // なぜ背景で取得するか:
 //   - host_permissions を持つ背景 fetch は cross-origin でも応答本文を読める（CORS 回避）。
 //   - content script からの cross-origin fetch はページ由来として CORS 制約を受ける。
 // 取得した HTML の解析（DOMParser 必須）は content script 側で行う。SW に DOMParser は無い。
 
-const MFM_BASE = "https://mfm.warhammer-community.com/";
+const MFM_BASE = "https://40k-rules.warhammer-community.com/";
 const CACHE_TTL_MS = 24 * 60 * 60 * 1000; // 24時間
 const CACHE_PREFIX = "mfm:";
 

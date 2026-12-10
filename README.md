@@ -10,7 +10,7 @@ wikiwiki.jp の「ウォーハンマー40,000（11版）日本語プレイヤー
    - 対象 URL: `https://wikiwiki.jp/40k-11th/アーミー/{日本語アーミー名}/ユニットデータ/{日本語ユニット名}`
    - 該当ユニットの wiki ページが未作成（HTTP 404）でも、URL さえ整っていれば動作します。
 2. 日本語アーミー名を英語スラッグに変換します（`src/army-map.js` の対応表）。
-3. Service Worker が `https://mfm.warhammer-community.com/ja/{slug}` と `.../en/{slug}` を
+3. Service Worker が `https://40k-rules.warhammer-community.com/ja/{slug}` と `.../en/{slug}` を
    並行取得します。
    - `host_permissions` により背景 fetch で CORS を回避。取得結果は言語ごとに 24 時間キャッシュ。
    - 英語版は「誤訳された同名ユニットの正体判定」に使います（下記）。取得に失敗しても日本語版のみで続行します。
@@ -95,7 +95,7 @@ Xcode プロジェクトを同梱しています。拡張リソースはリポ�
    （無料アカウントでもローカル実行可）。
 3. Safari → 設定 → 詳細 →「Web 開発者向けの機能を表示」を ON。
 4. Safari → 設定 → 機能拡張 で「WH40kPointCost」を有効化し、`wikiwiki.jp` および
-   `mfm.warhammer-community.com` へのアクセスを許可する。
+   `40k-rules.warhammer-community.com` へのアクセスを許可する。
 
 プロジェクトを再生成する場合（`safari/` を削除してから）:
 

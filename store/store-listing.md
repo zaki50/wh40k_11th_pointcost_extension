@@ -29,7 +29,7 @@ wikiwiki.jp の 40k（11版）ユニットデータページに、公式ポイ�
 「ウォーハンマー40,000（11版）日本語プレイヤーwiki」(wikiwiki.jp/40k-11th) の
 ユニットデータページには、そのユニットのポイントコストが載っていません。
 この拡張機能は、閲覧中のページのアーミー名・ユニット名を読み取り、公式の
-Munitorum Field Manual（mfm.warhammer-community.com）から対応するポイントを取得して、
+Munitorum Field Manual（40k-rules.warhammer-community.com）から対応するポイントを取得して、
 ページ上部に見やすいカードで自動挿入します。wiki を見ながらリスト構築ができます。
 
 ■ 主な機能
@@ -50,7 +50,7 @@ Munitorum Field Manual（mfm.warhammer-community.com）から対応するポイ�
 
 ■ プライバシー
 ・個人情報の収集・送信は一切行いません。
-・ポイント取得のため mfm.warhammer-community.com へアクセスし、その結果をブラウザ内に
+・ポイント取得のため 40k-rules.warhammer-community.com へアクセスし、その結果をブラウザ内に
 　一時キャッシュするためだけに storage を使用します。
 ・アクセス先は上記サイトと、動作対象の wikiwiki.jp/40k-11th のみです。
 
@@ -91,7 +91,7 @@ https://github.com/zaki50/wh40k_11th_pointcost_extension
   ```
   取得したポイント情報を一定時間ブラウザ内にキャッシュし、再取得を減らして高速表示するために使用します。個人データは保存しません。
   ```
-- **ホスト権限 `https://mfm.warhammer-community.com/*`**
+- **ホスト権限 `https://40k-rules.warhammer-community.com/*`**
   ```
   ユニットのポイントコストは公式の Munitorum Field Manual（このドメイン）に掲載されているため、当該ページを取得・解析する目的でのみアクセスします。
   ```
